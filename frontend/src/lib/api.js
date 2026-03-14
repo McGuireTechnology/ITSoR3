@@ -1,6 +1,11 @@
 import { getToken, getTokenSubject } from './auth'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
+const AUTH_PREFIX = '/auth'
+
+function authPath(path) {
+  return `${AUTH_PREFIX}${path}`
+}
 
 async function request(path, { method = 'GET', body, requiresAuth = true } = {}) {
   const headers = {}
@@ -41,16 +46,21 @@ async function request(path, { method = 'GET', body, requiresAuth = true } = {})
   return payload
 }
 
-export function signupUser({ username, email, password }) {
-  return request('/signup', {
+export function signupUser({ name, username, email, password }) {
+  return request(authPath('/users/signup'), {
     method: 'POST',
-    body: { username, email, password },
+    body: {
+      name: name || username,
+      username,
+      email,
+      password,
+    },
     requiresAuth: false,
   })
 }
 
 export function loginUser({ identifier, password }) {
-  return request('/login', {
+  return request(authPath('/users/signin'), {
     method: 'POST',
     body: { identifier, password },
     requiresAuth: false,
@@ -58,43 +68,43 @@ export function loginUser({ identifier, password }) {
 }
 
 export function logoutUser() {
-  return request('/logout', { method: 'POST' })
+  return request(authPath('/users/signout'), { method: 'POST' })
 }
 
 export function listUsers() {
-  return request('/users')
+  return request(authPath('/users'))
 }
 
 export function listTenants() {
-  return request('/tenants')
+  return request(authPath('/tenants'))
 }
 
 export function createTenant({ name }) {
-  return request('/tenants', {
+  return request(authPath('/tenants'), {
     method: 'POST',
     body: { name },
   })
 }
 
 export function getTenantById(tenantId) {
-  return request(`/tenants/${tenantId}`)
+  return request(authPath(`/tenants/${tenantId}`))
 }
 
 export function updateTenant(tenantId, { name }) {
-  return request(`/tenants/${tenantId}`, {
+  return request(authPath(`/tenants/${tenantId}`), {
     method: 'PATCH',
     body: { name },
   })
 }
 
 export function deleteTenant(tenantId) {
-  return request(`/tenants/${tenantId}`, {
+  return request(authPath(`/tenants/${tenantId}`), {
     method: 'DELETE',
   })
 }
 
 export function getUserById(userId) {
-  return request(`/users/${userId}`)
+  return request(authPath(`/users/${userId}`))
 }
 
 export async function getCurrentUser() {
@@ -120,36 +130,36 @@ function withQuery(path, query) {
 }
 
 export function updateUser(userId, payload) {
-  return request(`/users/${userId}`, {
+  return request(authPath(`/users/${userId}`), {
     method: 'PATCH',
     body: payload,
   })
 }
 
 export function listGroups() {
-  return request('/groups')
+  return request(authPath('/groups'))
 }
 
 export function createGroup(payload) {
-  return request('/groups', {
+  return request(authPath('/groups'), {
     method: 'POST',
     body: payload,
   })
 }
 
 export function getGroupById(groupId) {
-  return request(`/groups/${groupId}`)
+  return request(authPath(`/groups/${groupId}`))
 }
 
 export function updateGroup(groupId, payload) {
-  return request(`/groups/${groupId}`, {
+  return request(authPath(`/groups/${groupId}`), {
     method: 'PATCH',
     body: payload,
   })
 }
 
 export function deleteGroup(groupId) {
-  return request(`/groups/${groupId}`, {
+  return request(authPath(`/groups/${groupId}`), {
     method: 'DELETE',
   })
 }
@@ -278,76 +288,76 @@ export function deleteEntityRecord(entityRecordId) {
 }
 
 export function createUser(payload) {
-  return request('/users', {
+  return request(authPath('/users'), {
     method: 'POST',
     body: payload,
   })
 }
 
 export function deleteUser(userId) {
-  return request(`/users/${userId}`, {
+  return request(authPath(`/users/${userId}`), {
     method: 'DELETE',
   })
 }
 
 export function listRoles() {
-  return request('/roles')
+  return request(authPath('/roles'))
 }
 
 export function createRole(payload) {
-  return request('/roles', {
+  return request(authPath('/roles'), {
     method: 'POST',
     body: payload,
   })
 }
 
 export function getRoleById(roleId) {
-  return request(`/roles/${roleId}`)
+  return request(authPath(`/roles/${roleId}`))
 }
 
 export function updateRole(roleId, payload) {
-  return request(`/roles/${roleId}`, {
+  return request(authPath(`/roles/${roleId}`), {
     method: 'PATCH',
     body: payload,
   })
 }
 
 export function deleteRole(roleId) {
-  return request(`/roles/${roleId}`, {
+  return request(authPath(`/roles/${roleId}`), {
     method: 'DELETE',
   })
 }
 
 export function listPermissions() {
-  return request('/permissions')
+  return request(authPath('/permissions'))
 }
 
 export function createPermission(payload) {
-  return request('/permissions', {
+  return request(authPath('/permissions'), {
     method: 'POST',
     body: payload,
   })
 }
 
 export function getPermissionById(permissionId) {
-  return request(`/permissions/${permissionId}`)
+  return request(authPath(`/permissions/${permissionId}`))
 }
 
 export function updatePermission(permissionId, payload) {
-  return request(`/permissions/${permissionId}`, {
+  return request(authPath(`/permissions/${permissionId}`), {
     method: 'PATCH',
     body: payload,
   })
 }
 
 export function deletePermission(permissionId) {
-  return request(`/permissions/${permissionId}`, {
+  return request(authPath(`/permissions/${permissionId}`), {
     method: 'DELETE',
   })
 }
 
 export function listGroupMemberships(filters = {}) {
-  return request(withQuery('/group_memberships', {
+  return request(withQuery(authPath('/group_memberships'), {
     group_id: filters.groupId,
     member_type: filters.memberType,
     member_user_id: filters.memberUserId,
@@ -356,100 +366,100 @@ export function listGroupMemberships(filters = {}) {
 }
 
 export function createGroupMembership(payload) {
-  return request('/group_memberships', {
+  return request(authPath('/group_memberships'), {
     method: 'POST',
     body: payload,
   })
 }
 
 export function deleteGroupMembership(groupMembershipId) {
-  return request(`/group_memberships/${groupMembershipId}`, {
+  return request(authPath(`/group_memberships/${groupMembershipId}`), {
     method: 'DELETE',
   })
 }
 
 export function listGroupRoles(filters = {}) {
-  return request(withQuery('/group_roles', {
+  return request(withQuery(authPath('/group_roles'), {
     group_id: filters.groupId,
     role_id: filters.roleId,
   }))
 }
 
 export function createGroupRole(payload) {
-  return request('/group_roles', {
+  return request(authPath('/group_roles'), {
     method: 'POST',
     body: payload,
   })
 }
 
 export function deleteGroupRole(groupRoleId) {
-  return request(`/group_roles/${groupRoleId}`, {
+  return request(authPath(`/group_roles/${groupRoleId}`), {
     method: 'DELETE',
   })
 }
 
 export function listRolePermissions(filters = {}) {
-  return request(withQuery('/role_permissions', {
+  return request(withQuery(authPath('/role_permissions'), {
     role_id: filters.roleId,
     permission_id: filters.permissionId,
   }))
 }
 
 export function createRolePermission(payload) {
-  return request('/role_permissions', {
+  return request(authPath('/role_permissions'), {
     method: 'POST',
     body: payload,
   })
 }
 
 export function deleteRolePermission(rolePermissionId) {
-  return request(`/role_permissions/${rolePermissionId}`, {
+  return request(authPath(`/role_permissions/${rolePermissionId}`), {
     method: 'DELETE',
   })
 }
 
 export function listUserRoles(filters = {}) {
-  return request(withQuery('/user_roles', {
+  return request(withQuery(authPath('/user_roles'), {
     user_id: filters.userId,
     role_id: filters.roleId,
   }))
 }
 
 export function createUserRole(payload) {
-  return request('/user_roles', {
+  return request(authPath('/user_roles'), {
     method: 'POST',
     body: payload,
   })
 }
 
 export function deleteUserRole(userRoleId) {
-  return request(`/user_roles/${userRoleId}`, {
+  return request(authPath(`/user_roles/${userRoleId}`), {
     method: 'DELETE',
   })
 }
 
 export function listUserTenants(filters = {}) {
-  return request(withQuery('/user_tenants', {
+  return request(withQuery(authPath('/user_tenants'), {
     user_id: filters.userId,
     tenant_id: filters.tenantId,
   }))
 }
 
 export function createUserTenant(payload) {
-  return request('/user_tenants', {
+  return request(authPath('/user_tenants'), {
     method: 'POST',
     body: payload,
   })
 }
 
 export function deleteUserTenant(userTenantId) {
-  return request(`/user_tenants/${userTenantId}`, {
+  return request(authPath(`/user_tenants/${userTenantId}`), {
     method: 'DELETE',
   })
 }
 
 export function listEndpointPermissions(filters = {}) {
-  return request(withQuery('/endpoint-permissions', {
+  return request(withQuery(authPath('/endpoint-permissions'), {
     principal_type: filters.principalType ?? filters.principal_type,
     principal_id: filters.principalId ?? filters.principal_id,
     endpoint_name: filters.endpointName ?? filters.endpoint_name,
@@ -458,58 +468,58 @@ export function listEndpointPermissions(filters = {}) {
 }
 
 export function createEndpointPermission(payload) {
-  return request('/endpoint-permissions', {
+  return request(authPath('/endpoint-permissions'), {
     method: 'POST',
     body: payload,
   })
 }
 
 export function getEndpointPermissionById(endpointPermissionId) {
-  return request(`/endpoint-permissions/${endpointPermissionId}`)
+  return request(authPath(`/endpoint-permissions/${endpointPermissionId}`))
 }
 
 export function patchEndpointPermission(endpointPermissionId, payload) {
-  return request(`/endpoint-permissions/${endpointPermissionId}`, {
+  return request(authPath(`/endpoint-permissions/${endpointPermissionId}`), {
     method: 'PATCH',
     body: payload,
   })
 }
 
 export function deleteEndpointPermission(endpointPermissionId) {
-  return request(`/endpoint-permissions/${endpointPermissionId}`, {
+  return request(authPath(`/endpoint-permissions/${endpointPermissionId}`), {
     method: 'DELETE',
   })
 }
 
 export function listIdmPeople() {
-  return request('/idm/people')
+  return request(authPath('/idm/people'))
 }
 
 export function listIdmIdentities() {
-  return request('/idm/identities')
+  return request(authPath('/idm/identities'))
 }
 
 export function listIdmUsers() {
-  return request('/idm/users')
+  return request(authPath('/idm/users'))
 }
 
 export function listIdmGroups() {
-  return request('/idm/groups')
+  return request(authPath('/idm/groups'))
 }
 
 export function listIdmGroupMemberships() {
-  return request('/idm/group-memberships')
+  return request(authPath('/idm/group-memberships'))
 }
 
 export function listNavigationTree(filters = {}) {
-  return request(withQuery('/admin/navigation', {
+  return request(withQuery(authPath('/admin/navigation'), {
     tenant_id: filters.tenantId,
     include_disabled: filters.includeDisabled,
   }))
 }
 
 export function loadNavigationDefaults(tenantId) {
-  return request('/admin/navigation/load-defaults', {
+  return request(authPath('/admin/navigation/load-defaults'), {
     method: 'POST',
     body: {
       tenant_id: tenantId || null,
@@ -518,28 +528,28 @@ export function loadNavigationDefaults(tenantId) {
 }
 
 export function setNavigationDefault(payload) {
-  return request('/admin/navigation/set-default', {
+  return request(authPath('/admin/navigation/set-default'), {
     method: 'POST',
     body: payload,
   })
 }
 
 export function createNavigationModule(payload) {
-  return request('/admin/navigation/modules', {
+  return request(authPath('/admin/navigation/modules'), {
     method: 'POST',
     body: payload,
   })
 }
 
 export function patchNavigationModule(moduleId, payload) {
-  return request(`/admin/navigation/modules/${moduleId}`, {
+  return request(authPath(`/admin/navigation/modules/${moduleId}`), {
     method: 'PATCH',
     body: payload,
   })
 }
 
 export function deleteNavigationModule(moduleId, tenantId = null) {
-  return request(withQuery(`/admin/navigation/modules/${moduleId}`, {
+  return request(withQuery(authPath(`/admin/navigation/modules/${moduleId}`), {
     tenant_id: tenantId,
   }), {
     method: 'DELETE',
@@ -547,21 +557,21 @@ export function deleteNavigationModule(moduleId, tenantId = null) {
 }
 
 export function createNavigationResource(payload) {
-  return request('/admin/navigation/resources', {
+  return request(authPath('/admin/navigation/resources'), {
     method: 'POST',
     body: payload,
   })
 }
 
 export function patchNavigationResource(resourceId, payload) {
-  return request(`/admin/navigation/resources/${resourceId}`, {
+  return request(authPath(`/admin/navigation/resources/${resourceId}`), {
     method: 'PATCH',
     body: payload,
   })
 }
 
 export function deleteNavigationResource(resourceId, tenantId = null) {
-  return request(withQuery(`/admin/navigation/resources/${resourceId}`, {
+  return request(withQuery(authPath(`/admin/navigation/resources/${resourceId}`), {
     tenant_id: tenantId,
   }), {
     method: 'DELETE',
@@ -569,21 +579,21 @@ export function deleteNavigationResource(resourceId, tenantId = null) {
 }
 
 export function createNavigationView(payload) {
-  return request('/admin/navigation/views', {
+  return request(authPath('/admin/navigation/views'), {
     method: 'POST',
     body: payload,
   })
 }
 
 export function patchNavigationView(viewId, payload) {
-  return request(`/admin/navigation/views/${viewId}`, {
+  return request(authPath(`/admin/navigation/views/${viewId}`), {
     method: 'PATCH',
     body: payload,
   })
 }
 
 export function deleteNavigationView(viewId, tenantId = null) {
-  return request(withQuery(`/admin/navigation/views/${viewId}`, {
+  return request(withQuery(authPath(`/admin/navigation/views/${viewId}`), {
     tenant_id: tenantId,
   }), {
     method: 'DELETE',
