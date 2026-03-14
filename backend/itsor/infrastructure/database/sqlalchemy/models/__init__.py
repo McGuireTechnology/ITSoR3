@@ -63,7 +63,7 @@ from itsor.infrastructure.database.sqlalchemy.models.resource import (
 	TableModel,
 	TaskModel,
 )
-from itsor.infrastructure.database.sqlalchemy.models.oscal import OscalDocumentModel
+from itsor.infrastructure.database.sqlalchemy.models.oscal import OscalDocumentModel, OscalImportSourceModel
 
 __all__ = [
 	"Base",
@@ -91,6 +91,7 @@ __all__ = [
 	"NamespaceModel",
 	"OwnerAclPolicyModel",
 	"OscalDocumentModel",
+	"OscalImportSourceModel",
 	"ActionModel",
 	"BotModel",
 	"ColumnModel",

@@ -3,6 +3,7 @@ from .assessment_results import router as assessment_results_router
 from .catalogs import router as catalogs_router
 from .component_definitions import router as component_definitions_router
 from .documents import router as documents_router
+from .imports import router as imports_router
 from .mappings import router as mappings_router
 from .poams import router as poams_router
 from .profiles import router as profiles_router
@@ -14,6 +15,7 @@ __all__ = [
 	"catalogs_router",
 	"component_definitions_router",
 	"documents_router",
+	"imports_router",
 	"mappings_router",
 	"poams_router",
 	"profiles_router",

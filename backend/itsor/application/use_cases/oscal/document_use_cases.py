@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+import json
 from typing import Any, cast
 
 import ulid
@@ -102,6 +103,24 @@ class OscalDocumentUseCases:
         try:
             validated = cast(Any, validator).model_validate(payload)
         except Exception as exc:
+            if document_type == "catalog":
+                return self._validate_catalog_relaxed(payload, exc)
             raise ValueError(f"Invalid OSCAL {document_type} document: {exc}") from exc
         dumped: dict[str, Any] = validated.model_dump(by_alias=True, exclude_none=True)
-        return dumped
+        return cast(dict[str, Any], json.loads(json.dumps(dumped, default=str)))
+
+    def _validate_catalog_relaxed(self, payload: dict[str, Any], strict_error: Exception) -> dict[str, Any]:
+        catalog = cast(Any, payload).get("catalog")
+        if not isinstance(catalog, dict):
+            raise ValueError(f"Invalid OSCAL catalog document: {strict_error}") from strict_error
+
+        metadata = cast(Any, catalog).get("metadata")
+        if not isinstance(metadata, dict):
+            raise ValueError(f"Invalid OSCAL catalog document: {strict_error}") from strict_error
+        metadata_map = cast(dict[str, Any], metadata)
+
+        for required_key in ("title", "version", "oscal-version"):
+            if not metadata_map.get(required_key):
+                raise ValueError(f"Invalid OSCAL catalog document: {strict_error}") from strict_error
+
+        return cast(dict[str, Any], json.loads(json.dumps(payload, default=str)))

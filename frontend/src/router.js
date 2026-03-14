@@ -40,6 +40,8 @@ import IdentityHomePage from './views/IdentityHomePage.vue'
 import CustomizationHomePage from './views/CustomizationHomePage.vue'
 import OscalDocumentsPage from './views/OscalDocumentsPage.vue'
 import GrcHomePage from './views/GrcHomePage.vue'
+import GrcImportToolPage from './views/GrcImportToolPage.vue'
+import FrontendDemoPage from './views/FrontendDemoPage.vue'
 
 const routes = [
   { path: '/', redirect: '/home' },
@@ -113,6 +115,9 @@ const routes = [
   { path: '/grc/implementation/system-security-plans', redirect: '/grc/implementation/system-security-plans/list' },
   { path: '/grc/implementation/system-security-plans/list', component: OscalDocumentsPage, props: { fixedType: 'system-security-plan', titleOverride: 'Implementation · System Security Plans · List', viewMode: 'list' }, meta: { domain: 'grc_implementation_system_security_plans_list', title: 'Implementation System Security Plans List' } },
   { path: '/grc/implementation/system-security-plans/create', component: OscalDocumentsPage, props: { fixedType: 'system-security-plan', titleOverride: 'Implementation · System Security Plans · Create', viewMode: 'create' }, meta: { domain: 'grc_implementation_system_security_plans_create', title: 'Implementation System Security Plans Create' } },
+  { path: '/grc/tools', redirect: '/grc/tools/import' },
+  { path: '/grc/tools/import', component: GrcImportToolPage, meta: { domain: 'grc_tools_import', title: 'Tools Import' } },
+  { path: '/frontend-demo', component: FrontendDemoPage, meta: { domain: 'frontend_demo', title: 'Frontend Design Demo' } },
   { path: '/oscal/overview', redirect: '/grc/overview' },
   { path: '/oscal/home', redirect: '/grc/overview' },
   { path: '/oscal/documents', redirect: '/grc/control/catalogs/list' },

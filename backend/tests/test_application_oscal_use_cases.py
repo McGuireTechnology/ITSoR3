@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import Any
 from uuid import uuid4
 
 import pytest
@@ -176,3 +177,45 @@ def test_oscal_use_case_rejects_unknown_document_type() -> None:
             document_type="not-a-type",
             content_json={"dummy": {}},
         )
+
+
+def test_oscal_catalog_relaxed_import_accepts_unmodeled_fields() -> None:
+    repo = InMemoryOscalDocumentRepository()
+    use_cases = OscalDocumentUseCases(repo)
+
+    payload: dict[str, Any] = {
+        "catalog": {
+            "uuid": str(uuid4()),
+            "metadata": {
+                "title": "CIS Controls",
+                "last-modified": datetime.now(UTC).isoformat(),
+                "version": "8.1",
+                "oscal-version": "1.1.3",
+                "custom-metadata-field": "preserve-me",
+            },
+            "groups": [
+                {
+                    "id": "cisc",
+                    "title": "CIS Controls",
+                    "controls": [
+                        {
+                            "id": "cisc-001",
+                            "title": "Inventory and Control of Enterprise Assets",
+                            "unexpected": {"deep": [1, 2, 3]},
+                        }
+                    ],
+                }
+            ],
+            "vendor-extension": {"source": "cis"},
+        }
+    }
+
+    created = use_cases.create_document(
+        document_type="catalog",
+        content_json=payload,
+        title="CIS Import",
+    )
+
+    assert created.document_type == "catalog"
+    assert created.content_json["catalog"]["metadata"]["custom-metadata-field"] == "preserve-me"
+    assert created.content_json["catalog"]["vendor-extension"]["source"] == "cis"

@@ -7,6 +7,7 @@ import {
 } from '../../lib/api'
 import { useBladeStack } from '../../lib/blades'
 import { useDomainPermissions } from '../../lib/permissions'
+import OscalCatalogViewer from '../oscal/OscalCatalogViewer.vue'
 
 const props = defineProps({
   bladeId: {
@@ -44,8 +45,23 @@ const deleting = ref(false)
 const confirmingDelete = ref(false)
 const error = ref('')
 const status = ref('')
+const viewMode = ref('editor')
+const viewerFilter = ref('')
 
 const canEdit = computed(() => canWrite.value && !loading.value)
+const isCatalogDocument = computed(() => String(props.documentType || '').toLowerCase() === 'catalog')
+
+const parsedContent = computed(() => {
+  try {
+    const parsed = JSON.parse(contentText.value)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return null
+    }
+    return parsed
+  } catch {
+    return null
+  }
+})
 
 function extractContent(payload) {
   if (!payload || typeof payload !== 'object') {
@@ -82,11 +98,30 @@ async function loadDocument() {
     document.value = loaded
     title.value = loaded.title || ''
     contentText.value = JSON.stringify(extractContent(loaded), null, 2)
+    viewMode.value = isCatalogDocument.value ? 'viewer' : 'editor'
+    viewerFilter.value = ''
   } catch (loadError) {
     error.value = loadError.message
   } finally {
     loading.value = false
   }
+}
+
+function downloadJson() {
+  if (!parsedContent.value) {
+    status.value = 'Unable to export invalid JSON content'
+    return
+  }
+
+  const safeTitle = String(title.value || 'oscal-document').trim().replace(/[^a-z0-9_-]+/gi, '-')
+  const fileName = `${safeTitle || 'oscal-document'}-${props.documentId}.json`
+  const blob = new Blob([JSON.stringify(parsedContent.value, null, 2)], { type: 'application/json' })
+  const objectUrl = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = objectUrl
+  link.download = fileName
+  link.click()
+  URL.revokeObjectURL(objectUrl)
 }
 
 async function handleSave() {
@@ -171,7 +206,36 @@ watch(
     <template v-else>
       <p v-if="status" class="meta">{{ status }}</p>
 
-      <form class="blade-form" @submit.prevent="handleSave">
+      <div v-if="isCatalogDocument" class="section-gap d-flex gap-2 flex-wrap align-items-center">
+        <button
+          type="button"
+          class="btn btn-sm"
+          :class="viewMode === 'viewer' ? 'btn-primary' : 'btn-outline-secondary'"
+          @click="viewMode = 'viewer'"
+        >
+          Catalog Viewer
+        </button>
+        <button
+          type="button"
+          class="btn btn-sm"
+          :class="viewMode === 'editor' ? 'btn-primary' : 'btn-outline-secondary'"
+          @click="viewMode = 'editor'"
+        >
+          JSON Editor
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" @click="downloadJson">Export JSON</button>
+      </div>
+
+      <section v-if="isCatalogDocument && viewMode === 'viewer'" class="section-gap">
+        <label class="blade-field">
+          <span>Filter groups/controls</span>
+          <input v-model="viewerFilter" type="search" placeholder="Search by id, title, class, path" />
+        </label>
+
+        <OscalCatalogViewer :content="parsedContent || {}" :search="viewerFilter" />
+      </section>
+
+      <form v-if="!isCatalogDocument || viewMode === 'editor'" class="blade-form" @submit.prevent="handleSave">
         <label class="blade-field">
           <span>Title (optional)</span>
           <input v-model="title" type="text" :disabled="!canEdit || saving" />

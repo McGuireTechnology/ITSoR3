@@ -39,7 +39,7 @@ app.include_router(user_tenant_router)
 @app.get("/docs", include_in_schema=False)
 def custom_swagger_ui() -> HTMLResponse:
     swagger = get_swagger_ui_html(
-        openapi_url=app.openapi_url or "/openapi.json",
+        openapi_url="./openapi.json",
         title=f"{app.title} - Swagger UI",
     )
 

@@ -8,6 +8,7 @@ from itsor.api.routes.oscal import (
 	catalogs_router,
 	component_definitions_router,
 	documents_router,
+	imports_router,
 	mappings_router,
 	poams_router,
 	profiles_router,
@@ -22,6 +23,7 @@ app = FastAPI(
 )
 
 app.include_router(documents_router)
+app.include_router(imports_router)
 app.include_router(catalogs_router)
 app.include_router(profiles_router)
 app.include_router(mappings_router)
@@ -35,7 +37,7 @@ app.include_router(system_security_plans_router)
 @app.get("/docs", include_in_schema=False)
 def custom_swagger_ui() -> HTMLResponse:
 	swagger = get_swagger_ui_html(
-		openapi_url=app.openapi_url or "/openapi.json",
+		openapi_url="./openapi.json",
 		title=f"{app.title} - Swagger UI",
 	)
 

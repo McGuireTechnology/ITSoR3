@@ -1,9 +1,10 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import {
   createOscalSubmoduleDocument,
   listOscalSubmoduleDocuments,
 } from '../lib/api'
+import { parseOscalImportText } from '../lib/oscalImportParser'
 import OscalDocumentDetailBlade from '../components/blades/OscalDocumentDetailBlade.vue'
 import { useBladeStack } from '../lib/blades'
 import { useDomainPermissions } from '../lib/permissions'
@@ -39,6 +40,7 @@ const documentTypes = [
 ]
 
 const selectedType = ref(props.fixedType || 'catalog')
+const currentType = computed(() => props.fixedType || selectedType.value)
 const documents = ref([])
 const title = ref('')
 const importFile = ref(null)
@@ -91,23 +93,14 @@ function handleImportFileChange(event) {
 
 async function readImportedContent() {
   if (!importFile.value) {
-    throw new Error('Select an OSCAL JSON file to import')
+    throw new Error('Select an OSCAL file to import')
   }
 
   const fileText = await importFile.value.text()
-
-  let parsed = null
-  try {
-    parsed = JSON.parse(fileText)
-  } catch {
-    throw new Error('Imported OSCAL file must be valid JSON')
-  }
-
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new Error('Imported OSCAL content must be a JSON object')
-  }
-
-  return parsed
+  return parseOscalImportText({
+    fileName: importFile.value.name,
+    text: fileText,
+  })
 }
 
 async function loadDocuments() {
@@ -122,7 +115,7 @@ async function loadDocuments() {
   status.value = ''
 
   try {
-    documents.value = await listOscalSubmoduleDocuments(selectedType.value)
+    documents.value = await listOscalSubmoduleDocuments(currentType.value)
   } catch (loadError) {
     error.value = loadError.message
   } finally {
@@ -141,7 +134,7 @@ async function handleCreate() {
 
   try {
     const importedContent = await readImportedContent()
-    const created = await createOscalSubmoduleDocument(selectedType.value, {
+    const created = await createOscalSubmoduleDocument(currentType.value, {
       title: title.value.trim() || null,
       content: importedContent,
     })
@@ -183,8 +176,9 @@ function removeDocument(documentId) {
 }
 
 function openDocumentBlade(document) {
+  const documentType = currentType.value
   const documentId = String(document.id)
-  const bladeId = `oscal-${selectedType.value}-${documentId}`
+  const bladeId = `oscal-${documentType}-${documentId}`
 
   bladeStack?.closeBlade(bladeId)
   bladeStack?.openBlade({
@@ -195,7 +189,7 @@ function openDocumentBlade(document) {
     component: OscalDocumentDetailBlade,
     props: {
       bladeId,
-      documentType: selectedType.value,
+      documentType,
       documentId,
       onSaved: (updated) => {
         upsertDocument(updated)
@@ -219,6 +213,18 @@ function handleSelectDocument(document) {
 }
 
 onMounted(loadDocuments)
+
+watch(
+  () => [props.fixedType, props.viewMode],
+  () => {
+    if (props.fixedType) {
+      selectedType.value = props.fixedType
+    }
+    clearCreateEditor()
+    bladeStack?.clearBlades()
+    loadDocuments()
+  },
+)
 </script>
 
 <template>
@@ -264,7 +270,7 @@ onMounted(loadDocuments)
         <input
           :key="fileInputKey"
           type="file"
-          accept=".json,application/json"
+          accept=".json,.oscal,.yaml,.yml,.xml,application/json,text/plain,application/xml,text/xml"
           required
           @change="handleImportFileChange"
         />

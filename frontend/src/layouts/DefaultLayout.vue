@@ -5,6 +5,7 @@ import BladeWorkspace from '../components/BladeWorkspace.vue'
 import CommandBar from '../components/CommandBar.vue'
 import ContextInspectorPane from '../components/ContextInspectorPane.vue'
 import PageHeader from '../components/PageHeader.vue'
+import ResourceViewCanvas from '../components/ResourceViewCanvas.vue'
 import SectionNavigator from '../components/SectionNavigator.vue'
 import TopBar from '../components/TopBar.vue'
 import { createBladeStack, provideBladeStack } from '../lib/blades'
@@ -91,18 +92,20 @@ function handleBladeUpdate(event) {
       'content-is-detail': contentIsDetail,
     }"
   >
-    <TopBar />
+    <TopBar class="top-blade" />
 
     <div class="admin-shell">
-      <aside class="admin-rail admin-pane">
+      <aside class="admin-rail admin-pane navigation-blade">
         <SectionNavigator :collapsed="railCollapsed" @toggle="toggleRailCollapse" />
       </aside>
 
-      <section class="admin-workspace">
+      <section class="admin-workspace content-blade">
         <PageHeader />
         <CommandBar v-if="showCommandBar" />
         <main v-if="useSimpleContentPane" class="page-body">
-          <slot />
+          <ResourceViewCanvas>
+            <slot />
+          </ResourceViewCanvas>
         </main>
         <BladeWorkspace
           v-else
@@ -112,11 +115,13 @@ function handleBladeUpdate(event) {
           @close-to="handleCloseToBlade"
           @update-blade="handleBladeUpdate"
         >
-          <slot />
+          <ResourceViewCanvas>
+            <slot />
+          </ResourceViewCanvas>
         </BladeWorkspace>
       </section>
 
-      <aside v-if="inspectorApplicable" class="admin-inspector admin-pane" :aria-hidden="inspectorHidden">
+      <aside v-if="inspectorApplicable" class="admin-inspector admin-pane inspector-blade" :aria-hidden="inspectorHidden">
         <div v-if="!inspectorHidden" class="pane-scroll">
           <ContextInspectorPane />
         </div>

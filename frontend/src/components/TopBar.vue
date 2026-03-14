@@ -32,6 +32,7 @@ const appWorkspaceIcons = {
   idm: '🪪',
   customization: '⚙️',
   grc: '📚',
+  'frontend-demo': '🧪',
 }
 
 function getNamespaceRoute(namespace) {
@@ -835,129 +836,62 @@ onUnmounted(() => {
 <template>
   <header class="top-bar bg-brand-deep text-primary-foreground border-brand-purple">
     <div class="topbar-left">
-      <div class="topbar-left-tools">
-        <div
-          ref="appLauncherWrapRef"
-          class="app-launcher-wrap dropdown"
+      <div
+        ref="appLauncherWrapRef"
+        class="topbar-left-tools app-launcher-wrap dropdown"
+        :class="{ show: appLauncherOpen }"
+        @mouseenter="openAppLauncher"
+        @mouseleave="closeAppLauncher"
+      >
+        <button
+          type="button"
+          class="icon-button app-launcher dropdown-toggle"
+          aria-label="App launcher"
           :class="{ show: appLauncherOpen }"
-          @mouseenter="openAppLauncher"
-          @mouseleave="closeAppLauncher"
+          :aria-expanded="appLauncherOpen ? 'true' : 'false'"
+          @click.stop="toggleAppLauncherPin"
         >
-          <button
-            type="button"
-            class="icon-button app-launcher dropdown-toggle"
-            aria-label="App launcher"
-            :class="{ show: appLauncherOpen }"
-            :aria-expanded="appLauncherOpen ? 'true' : 'false'"
-            @click.stop="toggleAppLauncherPin"
-          >
-            <svg class="topbar-icon-glyph app-drawer-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <circle cx="6" cy="6" r="1.5" />
-              <circle cx="12" cy="6" r="1.5" />
-              <circle cx="18" cy="6" r="1.5" />
-              <circle cx="6" cy="12" r="1.5" />
-              <circle cx="12" cy="12" r="1.5" />
-              <circle cx="18" cy="12" r="1.5" />
-              <circle cx="6" cy="18" r="1.5" />
-              <circle cx="12" cy="18" r="1.5" />
-              <circle cx="18" cy="18" r="1.5" />
-            </svg>
-          </button>
-          <div class="app-menu app-menu-launcher dropdown-menu" :class="{ show: appLauncherOpen }" aria-label="App launcher menu">
-            <div class="app-launcher-menu">
-              <label class="app-launcher-search-wrap">
-                <i class="pi pi-search app-launcher-search-icon" aria-hidden="true"></i>
-                <input
-                  v-model="appLauncherQuery"
-                  type="search"
-                  class="app-launcher-search"
-                  placeholder="Find apps"
-                  aria-label="Find apps"
-                />
-              </label>
+          <svg class="topbar-icon-glyph app-drawer-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="6" cy="6" r="1.5" />
+            <circle cx="12" cy="6" r="1.5" />
+            <circle cx="18" cy="6" r="1.5" />
+            <circle cx="6" cy="12" r="1.5" />
+            <circle cx="12" cy="12" r="1.5" />
+            <circle cx="18" cy="12" r="1.5" />
+            <circle cx="6" cy="18" r="1.5" />
+            <circle cx="12" cy="18" r="1.5" />
+            <circle cx="18" cy="18" r="1.5" />
+          </svg>
+        </button>
 
-              <ul class="app-launcher-grid" role="list">
-                <li v-for="resource in filteredAppResources" :key="resource.key" class="app-launcher-grid-item">
-                  <button
-                    type="button"
-                    class="app-launcher-tile"
-                    :class="{ active: activeWorkspace === resource.key }"
-                    @click="selectAppWorkspace(resource)"
-                  >
-                    <span class="app-launcher-tile-icon" aria-hidden="true">{{ resource.icon }}</span>
-                    <span class="app-launcher-tile-label">{{ resource.label }}</span>
-                  </button>
-                </li>
-              </ul>
+        <div class="app-menu app-menu-launcher dropdown-menu" :class="{ show: appLauncherOpen }" aria-label="App launcher menu">
+          <div class="app-launcher-menu">
+            <label class="app-launcher-search-wrap">
+              <i class="pi pi-search app-launcher-search-icon" aria-hidden="true"></i>
+              <input
+                v-model="appLauncherQuery"
+                type="search"
+                class="app-launcher-search"
+                placeholder="Find apps"
+                aria-label="Find apps"
+              />
+            </label>
 
-              <p v-if="!filteredAppResources.length" class="meta">No apps match your search.</p>
-            </div>
-          </div>
-        </div>
-
-        <div
-          ref="favoritesWrapRef"
-          class="favorites-menu-wrap dropdown"
-          :class="{ show: favoritesOpen }"
-          @mouseenter="openFavoritesMenu"
-          @mouseleave="closeFavoritesMenu"
-        >
-          <button
-            type="button"
-            class="topbar-mini-menu-trigger dropdown-toggle"
-            :class="{ show: favoritesOpen }"
-            aria-label="Favorites"
-            title="Favorites"
-            :aria-expanded="favoritesOpen ? 'true' : 'false'"
-            @click.stop="toggleFavoritesPin"
-          >
-            <svg class="topbar-icon-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M12 3.8l2.5 5.1 5.6.8-4 3.9.9 5.5-5-2.6-5 2.6.9-5.5-4-3.9 5.6-.8z" fill="currentColor" />
-            </svg>
-          </button>
-
-          <div class="topbar-mini-menu dropdown-menu" :class="{ show: favoritesOpen }" aria-label="Favorites menu">
-            <p class="app-menu-title">Favorites</p>
-            <ul v-if="topBarFavorites.length" class="app-menu-list">
-              <li v-for="favorite in topBarFavorites" :key="favorite.id">
-                <RouterLink class="app-menu-link dropdown-item" :to="favorite.to" @click="closeMenus">{{ favorite.label }}</RouterLink>
+            <ul class="app-launcher-grid" role="list">
+              <li v-for="resource in filteredAppResources" :key="resource.key" class="app-launcher-grid-item">
+                <button
+                  type="button"
+                  class="app-launcher-tile"
+                  :class="{ active: activeWorkspace === resource.key }"
+                  @click="selectAppWorkspace(resource)"
+                >
+                  <span class="app-launcher-tile-icon" aria-hidden="true">{{ resource.icon }}</span>
+                  <span class="app-launcher-tile-label">{{ resource.label }}</span>
+                </button>
               </li>
             </ul>
-            <p v-else class="meta">No favorites yet.</p>
-          </div>
-        </div>
 
-        <div
-          ref="recentsWrapRef"
-          class="recents-menu-wrap dropdown"
-          :class="{ show: recentsOpen }"
-          @mouseenter="openRecentsMenu"
-          @mouseleave="closeRecentsMenu"
-        >
-          <button
-            type="button"
-            class="topbar-mini-menu-trigger dropdown-toggle"
-            :class="{ show: recentsOpen }"
-            aria-label="Recents"
-            title="Recents"
-            :aria-expanded="recentsOpen ? 'true' : 'false'"
-            @click.stop="toggleRecentsPin"
-          >
-            <svg class="topbar-icon-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M12 6.5a5.5 5.5 0 1 1-3.9 1.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
-              <path d="M4.8 6.2h3.8v3.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M12 9v3.2l2.1 1.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </button>
-
-          <div class="topbar-mini-menu dropdown-menu" :class="{ show: recentsOpen }" aria-label="Recents menu">
-            <p class="app-menu-title">Recent Resources and Items</p>
-            <ul v-if="topBarRecents.length" class="app-menu-list">
-              <li v-for="recent in topBarRecents" :key="recent.id">
-                <RouterLink class="app-menu-link dropdown-item" :to="recent.to" @click="closeMenus">{{ recent.label }}</RouterLink>
-              </li>
-            </ul>
-            <p v-else class="meta">No recents yet.</p>
+            <p v-if="!filteredAppResources.length" class="meta">No apps match your search.</p>
           </div>
         </div>
       </div>
