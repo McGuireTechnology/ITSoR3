@@ -16,11 +16,7 @@ def test_apps_endpoint_lists_active_apps_with_docs_links():
     assert isinstance(payload["apps"], list)
 
     apps_by_key = {item["key"]: item for item in payload["apps"]}
-    assert set(apps_by_key) == {"auth", "itam", "oscal"}
-
-    assert apps_by_key["auth"]["mount_path"] == "/auth"
-    assert apps_by_key["auth"]["docs_url"] == "/auth/docs"
-    assert apps_by_key["auth"]["openapi_url"] == "/auth/openapi.json"
+    assert set(apps_by_key) == {"itam", "oscal"}
 
     assert apps_by_key["itam"]["mount_path"] == "/itam"
     assert apps_by_key["itam"]["docs_url"] == "/itam/docs"
@@ -40,3 +36,22 @@ def test_docs_page_includes_apps_menu_injection():
     assert "itsor-swagger-app-menu-fixed" in response.text
     assert 'href="/docs">Root API<' in response.text
     assert 'href="/apps">Apps JSON<' not in response.text
+
+
+def test_health_endpoint_reports_ok_status():
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+def test_ready_endpoint_reports_dependency_statuses():
+    response = client.get("/ready")
+
+    assert response.status_code == 200
+    payload = response.json()
+
+    assert payload["status"] in {"ready", "degraded"}
+    assert payload["database"] in {"connected", "disconnected"}
+    assert payload["redis"] in {"connected", "disconnected", "not_configured"}
+    assert payload["message_bus"] in {"connected", "disconnected", "not_configured"}

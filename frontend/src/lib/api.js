@@ -659,3 +659,24 @@ export function deleteOscalSubmoduleDocument(documentType, documentId) {
     method: 'DELETE',
   })
 }
+
+export function listOscalImportRecords() {
+  return request('/oscal/imports/')
+}
+
+export function createOscalImportRecord(documentType, payload) {
+  return request(`/oscal/imports/${String(documentType || '').trim()}`, {
+    method: 'POST',
+    body: {
+      source_filename: payload?.sourceFilename ?? payload?.source_filename ?? '',
+      source_content: payload?.sourceContent ?? payload?.source_content ?? '',
+      title: payload?.title ?? null,
+    },
+  })
+}
+
+export function reprocessOscalImportRecord(importId) {
+  return request(`/oscal/imports/${importId}/reprocess`, {
+    method: 'POST',
+  })
+}
